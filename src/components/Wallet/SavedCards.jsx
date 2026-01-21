@@ -5,17 +5,19 @@ const SavedCards = ({ onSelect }) => {
   const [cards, setCards] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
 
-
   const fetchCards = async () => {
-  try {
-    const res = await getSavedCards();
-    console.log(res.data); // ✅ yahin actual data hai
-    setCards(res.data.cards);
-  } catch (err) {
-    console.error(err);
-  }
-};
+    try {
+      const res = await getSavedCards();
+      setCards(res.cards || []);
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
+  // ✅ Fetch cards when component mounts
+  useEffect(() => {
+    fetchCards();
+  }, []);
 
   if (cards.length === 0) {
     return (
@@ -27,7 +29,7 @@ const SavedCards = ({ onSelect }) => {
 
   return (
     <div className="list-group">
-      {cards?.map((card) => (
+      {cards.map((card) => (
         <label
           key={card.id}
           className={`list-group-item list-group-item-action d-flex justify-content-between align-items-center rounded mb-2 shadow-sm ${
@@ -48,12 +50,8 @@ const SavedCards = ({ onSelect }) => {
             />
 
             <div>
-              <div className="fw-semibold">
-                💳 {card.brand}
-              </div>
-              <div className="text-muted small">
-                •••• {card.last4}
-              </div>
+              <div className="fw-semibold">💳 {card.brand}</div>
+              <div className="text-muted small">•••• {card.last4}</div>
             </div>
           </div>
 
@@ -63,7 +61,7 @@ const SavedCards = ({ onSelect }) => {
             onClick={async (e) => {
               e.preventDefault();
               await removeSavedCard(card.id);
-              fetchCards();
+              fetchCards(); // ✅ refresh after removal
             }}
           >
             Remove

@@ -22,9 +22,9 @@ export default function PricingPlans() {
     ;(async () => {
       setLoading(true)
       setError("")
-      console.log("[v0] Fetching plans...")
+      // console.log("[v0] Fetching plans...")
       const result = await fetchPlans()
-      console.log("[v0] Plans fetch result:", result)
+      // console.log("[v0] Plans fetch result:", result)
       if (!mounted) return
       if (result.success) {
         setPlans(result.plans || [])
@@ -85,7 +85,7 @@ export default function PricingPlans() {
 
   const allPlans = Array.isArray(plans) ? plans : []
 
-  console.log("[v0] Displaying all plans:", allPlans)
+  // console.log("[v0] Displaying all plans:", allPlans)
 
   const formatPrice = (value) => {
     const n = toNumber(value)
@@ -383,7 +383,8 @@ export default function PricingPlans() {
 
                               {isFeatured ? (
                                 <a
-                                  href={`/buy-coin?planId=${encodeURIComponent(planId)}`}
+                                  // href={`/buy-coin?planId=${encodeURIComponent(planId)}`}
+                                   href={`/wallet?planId=${encodeURIComponent(planId)}`}
                                   className="btn rounded-pill px-4"
                                   style={{ marginTop: "auto" }}
                                 >

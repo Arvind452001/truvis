@@ -9,19 +9,17 @@ const PaymentForm = ({ clientSecret }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (!stripe || !elements) return;
 
     try {
       setLoading(true);
       setError("");
 
-      const { error, paymentIntent } =
-        await stripe.confirmCardPayment(clientSecret, {
-          payment_method: {
-            card: elements.getElement(CardElement),
-          },
-        });
+      const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
+        payment_method: {
+          card: elements.getElement(CardElement),
+        },
+      });
 
       if (error) {
         setError(error.message);
@@ -29,7 +27,7 @@ const PaymentForm = ({ clientSecret }) => {
       }
 
       if (paymentIntent.status === "succeeded") {
-        alert("Payment successful. Wallet will be recharged.");
+        alert("Payment successful.👍👍");
       }
     } catch (err) {
       setError("Something went wrong. Please try again.");
@@ -42,26 +40,15 @@ const PaymentForm = ({ clientSecret }) => {
   return (
     <form onSubmit={handleSubmit}>
       <div className="mb-3">
-        <label className="form-label fw-semibold">
-          Card Details
-        </label>
-
+        <label className="form-label fw-semibold">Card Details</label>
         <div className="form-control p-3">
           <CardElement />
         </div>
       </div>
 
-      {error && (
-        <div className="alert alert-danger py-2">
-          {error}
-        </div>
-      )}
+      {error && <div className="alert alert-danger py-2">{error}</div>}
 
-      <button
-        type="submit"
-        className="btn btn-primary w-100 py-2 fw-semibold"
-        disabled={!stripe || loading}
-      >
+      <button type="submit" className="btn btn-primary w-100 py-2 fw-semibold" disabled={!stripe || loading}>
         {loading ? "Processing..." : "💰 Pay with New Card"}
       </button>
     </form>

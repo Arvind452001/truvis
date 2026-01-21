@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AmountInput from "./AmountInput";
 import SavedCards from "./SavedCards";
 import NewCardPayment from "./NewCardPayment";
-import { chargeSavedCard } from "../../api/wallet";
+import { chargeSavedCard, getPlanPrice } from "../../api/wallet";
+import { useSearchParams } from "react-router-dom";
 
 const WalletRecharge = () => {
   const [amount, setAmount] = useState("");
@@ -10,6 +11,27 @@ const WalletRecharge = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  // console.log("amount", selectedCard.id);
+  const [searchParams] = useSearchParams();
+
+  const planId = searchParams.get("planId");
+  // const planId = "032ef677-3541-4a8b-9ad2-9b032b5604e5";
+  // console.log("planId", planId);
+  useEffect(() => {
+    if (!planId) return;
+
+    const fetchPrice = async () => {
+      // const res = await getPlanPrice(planId);
+      const data = await getPlanPrice(planId);
+      // console.log("aaaaaa", data.plan.price);
+      // 👇 yahin price set ho rahi hai
+      // setAmount(res.data.price);
+      // 👇 SAFE SET
+      setAmount(data?.plan?.price ? String(data.plan.price) : "");
+    };
+
+    fetchPrice();
+  }, [planId]);
 
   const rechargeWithSavedCard = async () => {
     if (!selectedCard) {
@@ -27,10 +49,7 @@ const WalletRecharge = () => {
       setError("");
       setSuccess("");
 
-      await chargeSavedCard({
-        payment_method_id: selectedCard.id,
-        amount,
-      });
+  await chargeSavedCard(planId);
 
       setSuccess("Wallet recharge initiated successfully");
       setAmount("");
@@ -39,7 +58,7 @@ const WalletRecharge = () => {
       console.error(err);
       setError(
         err.response?.data?.message ||
-          "Failed to recharge wallet. Please try again."
+          "Failed to recharge wallet. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -55,19 +74,11 @@ const WalletRecharge = () => {
           </h4>
 
           {/* Alerts */}
-          {error && (
-            <div className="alert alert-danger py-2">
-              {error}
-            </div>
-          )}
-          {success && (
-            <div className="alert alert-success py-2">
-              {success}
-            </div>
-          )}
+          {error && <div className="alert alert-danger py-2">{error}</div>}
+          {success && <div className="alert alert-success py-2">{success}</div>}
 
           {/* Amount */}
-          <AmountInput amount={amount} setAmount={setAmount} />
+          {/* <AmountInput amount={amount} /> */} 
 
           {/* Saved cards */}
           <div className="mb-3">
@@ -91,9 +102,7 @@ const WalletRecharge = () => {
           </button>
 
           {/* Divider */}
-          <div className="text-center my-3 text-muted fw-semibold">
-            OR
-          </div>
+          <div className="text-center my-3 text-muted fw-semibold">OR</div>
 
           {/* New card payment */}
           <NewCardPayment amount={amount} />

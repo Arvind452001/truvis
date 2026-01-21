@@ -31,7 +31,7 @@ export async function fetchPlans() {
     if (!res.ok) return { success: false, plans: [], message: `HTTP ${res.status}` }
 
     const data = await res.json()
-    console.log("[v0] Plans API response:", data)
+    // console.log("[v0] Plans API response:", data)
 
     if (data.status === 1 && Array.isArray(data.plans)) {
       return {

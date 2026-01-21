@@ -1,16 +1,16 @@
-const AmountInput = ({ amount, setAmount }) => {
-  const quickAmounts = [100, 500, 1000];
-
+const AmountInput = ({ amount, setAmount, allowEdit = false }) => {
   const handleChange = (e) => {
+    if (!allowEdit) return; // User edit not allowed
+
     const value = e.target.value;
 
-    // allow empty input
+    // Allow empty input
     if (value === "") {
       setAmount("");
       return;
     }
 
-    // prevent negative values
+    // Prevent negative values
     if (Number(value) < 0) return;
 
     setAmount(value);
@@ -18,13 +18,11 @@ const AmountInput = ({ amount, setAmount }) => {
 
   return (
     <div className="mb-3">
-      <label className="form-label fw-semibold">
-        Recharge Amount
-      </label>
+      <label className="form-label fw-semibold">Recharge Amount</label>
 
       {/* Amount input */}
       <div className="input-group mb-2">
-        <span className="input-group-text">₹</span>
+        <span className="input-group-text">$</span>
         <input
           type="number"
           className={`form-control ${
@@ -35,6 +33,7 @@ const AmountInput = ({ amount, setAmount }) => {
           min="1"
           inputMode="numeric"
           onChange={handleChange}
+          readOnly={!allowEdit} // Lock input if editing not allowed
         />
       </div>
 
@@ -43,25 +42,11 @@ const AmountInput = ({ amount, setAmount }) => {
         <div className="invalid-feedback d-block">
           Please enter an amount greater than ₹0
         </div>
+      ) : allowEdit ? (
+        <div className="form-text">You can change the amount if needed</div>
       ) : (
-        <div className="form-text">
-          Minimum recharge amount is ₹1
-        </div>
+        <div className="form-text">Amount is based on selected plan</div>
       )}
-
-      {/* Quick amount buttons */}
-      <div className="d-flex gap-2 mt-2">
-        {quickAmounts.map((val) => (
-          <button
-            key={val}
-            type="button"
-            className="btn btn-sm btn-outline-secondary"
-            onClick={() => setAmount(val)}
-          >
-            ₹{val}
-          </button>
-        ))}
-      </div>
     </div>
   );
 };
